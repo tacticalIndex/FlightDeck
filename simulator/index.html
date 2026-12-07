@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlightWall Simulator</title>
+
+<style>
+    body {
+        background: #10141b;
+        color: #e5e7eb;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 90vh;
+        margin: 0;
+    }
+
+    h2 { letter-spacing: 3px; }
+
+    canvas {
+        width: 640px;
+        height: 320px;
+        max-width: 90vw;
+        max-height: 45vw;
+        image-rendering: pixelated;
+        background: black;
+        border: 8px solid #303744;
+        border-radius: 5px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 10px 22px;
+        background: #263c55;
+        color: white;
+        border: 1px solid #54718e;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    p { color: #9ca3af; }
+</style>
+</head>
+
+<body>
+<h2>FLIGHTWALL MINI</h2>
+
+<canvas id="display" width="64" height="32"></canvas>
+
+<button onclick="nextPage()">NEXT DISPLAY PAGE</button>
+<p id="pageLabel">Page 1 / 2</p>
+<p>SIMULATION MODE · MOCK AIRCRAFT DATA</p>
+
+<script>
+const canvas = document.getElementById("display");
+const ctx = canvas.getContext("2d");
+
+const aircraft = {
+    callsign: "UAL123",
+    route: "LAS > SFO",
+    altitude: "35000",
+    speed: "450",
+    heading: "270",
+    verticalRate: "+500",
+    status: "AIRBORNE"
+};
+
+let page = 0;
+
+function text(value, x, y, size = 6, color = "#ffffff") {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px monospace`;
+    ctx.fillText(value, x, y);
+}
+
+function line(x1, y1, x2, y2, color = "#31506b") {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+}
+
+function drawAircraftPage() {
+    text("FLIGHTWALL", 1, 6, 6, "#55c8ff");
+    text("LIVE", 48, 6, 5, "#55e69a");
+
+    line(0, 8, 64, 8);
+
+    text(aircraft.callsign, 2, 18, 9, "#ffffff");
+    text(aircraft.route, 39, 17, 5, "#55c8ff");
+
+    line(0, 21, 64, 21);
+
+    text(`ALT ${aircraft.altitude}`, 2, 28, 6);
+    text(`SPD ${aircraft.speed}`, 38, 28, 6);
+}
+
+function drawStatusPage() {
+    text("FLIGHT STATUS", 1, 6, 6, "#55c8ff");
+    line(0, 8, 64, 8);
+
+    text(`HDG ${aircraft.heading} DEG`, 2, 16, 7);
+    text(`V/S ${aircraft.verticalRate}`, 2, 24, 7);
+
+    text(aircraft.status, 2, 31, 6, "#55e69a");
+}
+
+function render() {
+    ctx.fillStyle = "#05090e";
+    ctx.fillRect(0, 0, 64, 32);
+
+    if (page === 0) {
+        drawAircraftPage();
+    } else {
+        drawStatusPage();
+    }
+
+    document.getElementById("pageLabel").textContent =
+        `Page ${page + 1} / 2`;
+}
+
+function nextPage() {
+    page = (page + 1) % 2;
+    render();
+}
+
+render();
+
+setInterval(nextPage, 5000);
+</script>
+</body>
+</html>
